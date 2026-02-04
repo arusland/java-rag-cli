@@ -1,0 +1,16 @@
+# Java RAG CLI Configuration
+# Copy this file to rag-cli.properties and customize as needed
+
+# Ollama connection settings
+ollama.base-url=http://localhost:11434
+ollama.chat-model=llama3
+ollama.embedding-model=nomic-embed-text
+
+# RAG settings
+rag.chunk-size=500
+rag.chunk-overlap=50
+rag.max-results=5
+rag.min-similarity=0.5
+
+# Chat settings
+chat.memory-size=10
