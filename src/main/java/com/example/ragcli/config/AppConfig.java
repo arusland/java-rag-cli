@@ -21,6 +21,7 @@ public class AppConfig {
     private int maxRetrievalResults;
     private double minSimilarityScore;
     private int chatMemorySize;
+    private String dbPath;
 
     public AppConfig() {
         // Set defaults
@@ -32,6 +33,7 @@ public class AppConfig {
         this.maxRetrievalResults = 5;
         this.minSimilarityScore = 0.5;
         this.chatMemorySize = 10;
+        this.dbPath = "rag-embeddings.db";
 
         // Try to load from properties file
         loadFromFile();
@@ -55,6 +57,7 @@ public class AppConfig {
                 maxRetrievalResults = Integer.parseInt(props.getProperty("rag.max-results", String.valueOf(maxRetrievalResults)));
                 minSimilarityScore = Double.parseDouble(props.getProperty("rag.min-similarity", String.valueOf(minSimilarityScore)));
                 chatMemorySize = Integer.parseInt(props.getProperty("chat.memory-size", String.valueOf(chatMemorySize)));
+                dbPath = props.getProperty("rag.db-path", dbPath);
 
                 System.out.println("Loaded configuration from " + CONFIG_FILE);
             } catch (IOException e) {
@@ -78,6 +81,11 @@ public class AppConfig {
         if (embed != null && !embed.isEmpty()) {
             embeddingModel = embed;
         }
+
+        String db = System.getenv("RAG_DB_PATH");
+        if (db != null && !db.isEmpty()) {
+            dbPath = db;
+        }
     }
 
     // Getters
@@ -89,6 +97,7 @@ public class AppConfig {
     public int getMaxRetrievalResults() { return maxRetrievalResults; }
     public double getMinSimilarityScore() { return minSimilarityScore; }
     public int getChatMemorySize() { return chatMemorySize; }
+    public String getDbPath() { return dbPath; }
 
     // Setters for runtime configuration
     public void setChatModel(String chatModel) { this.chatModel = chatModel; }
@@ -107,10 +116,11 @@ public class AppConfig {
               Max Results: %d
               Min Similarity: %.2f
               Memory Size: %d messages
+              DB Path: %s
             """.formatted(
                 ollamaBaseUrl, chatModel, embeddingModel,
                 chunkSize, chunkOverlap, maxRetrievalResults,
-                minSimilarityScore, chatMemorySize
+                minSimilarityScore, chatMemorySize, dbPath
             );
     }
 }

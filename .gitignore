@@ -36,3 +36,4 @@ rag-cli.properties
 # Logs
 *.log
 logs/
+*.db

@@ -2,6 +2,7 @@ package com.example.ragcli.service;
 
 import com.example.ragcli.config.AppConfig;
 import com.example.ragcli.ingestion.DocumentIngester;
+import com.example.ragcli.store.SqliteEmbeddingStore;
 import dev.langchain4j.data.document.Document;
 import dev.langchain4j.data.document.DocumentSplitter;
 import dev.langchain4j.data.document.splitter.DocumentSplitters;
@@ -12,8 +13,6 @@ import dev.langchain4j.model.ollama.OllamaEmbeddingModel;
 import dev.langchain4j.store.embedding.EmbeddingMatch;
 import dev.langchain4j.store.embedding.EmbeddingSearchRequest;
 import dev.langchain4j.store.embedding.EmbeddingSearchResult;
-import dev.langchain4j.store.embedding.EmbeddingStore;
-import dev.langchain4j.store.embedding.inmemory.InMemoryEmbeddingStore;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -28,7 +27,7 @@ public class RagService {
 
     private final AppConfig config;
     private final EmbeddingModel embeddingModel;
-    private final EmbeddingStore<TextSegment> embeddingStore;
+    private final SqliteEmbeddingStore embeddingStore;
     private final DocumentSplitter splitter;
     private final DocumentIngester ingester;
 
@@ -47,7 +46,8 @@ public class RagService {
             .timeout(Duration.ofMinutes(5))
             .build();
 
-        this.embeddingStore = new InMemoryEmbeddingStore<>();
+        System.out.println("Opening vector store: " + config.getDbPath());
+        this.embeddingStore = new SqliteEmbeddingStore(config.getDbPath());
 
         this.splitter = DocumentSplitters.recursive(
             config.getChunkSize(),
@@ -55,6 +55,13 @@ public class RagService {
         );
 
         this.ingester = new DocumentIngester();
+
+        // Restore segment count from persisted data
+        int existing = embeddingStore.count();
+        if (existing > 0) {
+            totalSegments = existing;
+            System.out.println("Loaded " + existing + " existing segments from database");
+        }
 
         System.out.println("RAG Service initialized successfully");
     }
@@ -210,18 +217,15 @@ public class RagService {
     }
 
     /**
-     * Clear all ingested data
+     * Clear all ingested data from the vector store and reset statistics.
      */
     public void clear() {
-        // Create new empty store
-        // Note: InMemoryEmbeddingStore doesn't have a clear method,
-        // so we need to handle this at application level
         System.out.println("Clearing all ingested data...");
+        embeddingStore.removeAll();
         totalDocuments = 0;
         totalSegments = 0;
         ingestedSources.clear();
-        // The embeddingStore would need to be recreated for a full clear
-        System.out.println("Note: Full clear requires application restart");
+        System.out.println("Vector store cleared.");
     }
 
     /**

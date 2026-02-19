@@ -70,6 +70,13 @@
             <version>2.20.0</version>
         </dependency>
 
+        <!-- SQLite for persistent vector storage -->
+        <dependency>
+            <groupId>org.xerial</groupId>
+            <artifactId>sqlite-jdbc</artifactId>
+            <version>3.46.0.0</version>
+        </dependency>
+
         <!-- JLine for better REPL experience -->
         <dependency>
             <groupId>org.jline</groupId>
